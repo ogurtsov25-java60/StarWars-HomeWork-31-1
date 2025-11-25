@@ -1,13 +1,14 @@
 import {base_url, period_month} from "../utils/constants.js";
 import {useEffect, useState} from "react";
+import Characteristics from "./ui/Characteristics.jsx";
 
 const AboutMe = () => {
-    const [hero, setHero] = useState();
-    useEffect(() => {
+    const [hero, setHero] = useState(()=> {
         const hero = JSON.parse(localStorage.getItem("hero"));
-        if (hero && ((Date.now() - hero.timestamp) < period_month)) {
-            setHero(hero.payload);
-        } else {
+        return (hero && ((Date.now() - hero.timestamp) < period_month))?hero.payload:null;
+    });
+    useEffect(() => {
+        if (!hero) {
             fetch(`${base_url}/v1/peoples/1`)
                 .then(response => response.json())
                 .then(data => {
@@ -28,21 +29,12 @@ const AboutMe = () => {
                     }));
                 })
         }
-    }, [])
+    }, [hero])
 
     return (
         <>
             {(!!hero) &&
-                <div className='fs-2 lh-lg text-justify ms-5'>
-                    <p><span className='display-3'>name:</span> {hero.name}</p>
-                    <p><span className='display-3'>gender:</span> {hero.gender}</p>
-                    <p><span className='display-3'>birth year:</span> {hero.birth_year}</p>
-                    <p><span className='display-3'>height:</span> {hero.height}</p>
-                    <p><span className='display-3'>mass:</span> {hero.mass}</p>
-                    <p><span className='display-3'>hair color:</span> {hero.hair_color}</p>
-                    <p><span className='display-3'>skin color:</span> {hero.skin_color}</p>
-                    <p><span className='display-3'>eye color:</span> {hero.eye_color}</p>
-                </div>
+                <Characteristics>{hero || []}</Characteristics>
             }
         </>
     );

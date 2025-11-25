@@ -1,9 +1,12 @@
-import '../Contact.css'
 import {useEffect, useState} from "react";
 import {base_url, period_month} from "../utils/constants.js";
+import Form from "./ui/Form.jsx";
 
 const Contact = () => {
-    const [planets, setPlanets] = useState(['wait...']);
+    const [planets, setPlanets] = useState(()=>{
+        const planets = JSON.parse(localStorage.getItem('planets'));
+        return(planets && ((Date.now() - planets.time) < period_month))?planets.payload:null
+    });
 
     async function getPlanets() {
         const res = await fetch(`${base_url}/v1/planets`);
@@ -17,35 +20,13 @@ const Contact = () => {
     }
 
     useEffect(() => {
-        const planets = JSON.parse(localStorage.getItem('planets'));
-        if (planets && ((Date.now() - planets.time) < period_month)) {
-            setPlanets(planets.payload);
-        } else {
+        if (!planets)  {
             getPlanets().then(() => console.log('Planets were loaded'));
         }
-    }, [])
+    }, [planets])
 
     return (
-        <form className="container" onSubmit={e => {
-            e.preventDefault();
-        }}>
-            <label>First Name
-                <input type="text" name="firstname" placeholder="Your name.."/>
-            </label>
-            <label>Last Name
-                <input type="text" name="lastname" placeholder="Your last name.."/>
-            </label>
-            <label>Planet
-                <select name="planet">
-                    {planets.map(item => <option value={item} key={item}>{item}</option>)}
-                </select>
-            </label>
-
-            <label>Subject
-                <textarea name="subject" placeholder="Write something.."></textarea>
-            </label>
-            <button type="submit">Submit</button>
-        </form>
+        <Form>{planets || []}</Form>
     )
 }
 
